@@ -1,0 +1,49 @@
+export const metadata = {
+  title: "Presnip, a snippet extension I shipped myself",
+  description:
+    "Designing and shipping a browser extension that saves text you reuse and inserts it anywhere, with everything stored on your device.",
+  date: "2026-11-22",
+  type: "case-study",
+};
+
+**TL;DR.** Presnip saves text you reuse and inserts it into any text field with a few keystrokes. I designed and built it end to end with WXT and Manifest V3, and it's live on Chrome, Edge and Firefox: get it from [presnip.vercel.app](https://presnip.vercel.app).
+
+## Context
+
+A lot of what people type is the same text again and again: replies, links, addresses, bits of code. Presnip keeps that text in one private list and puts it a few keystrokes away in any text field, without an account or a server.
+
+- **Typed triggers.** Type the trigger (`@ps:` by default) followed by a snippet's shortcut in any text field. A list opens under the cursor. Pick one with the arrow keys and Enter or Tab. Nothing is inserted until you confirm.
+- **Search palette.** Press `Ctrl+Shift+Space` (`Cmd+Shift+Space` on Mac), or click the toolbar icon, to search every snippet and insert one at the cursor.
+- **A full management page.** Create, edit, favorite, sort, duplicate, delete with Undo, and import or export a JSON backup.
+- **Private by design.** Everything is stored on the device. Nothing is sent anywhere.
+
+## My role
+
+Everything, on my own: product, design and code. The extension is built with WXT, Manifest V3, React 19, TypeScript, Tailwind v4, shadcn and Vitest. Its website uses React Router, prerendered to static HTML on Vercel.
+
+## Decisions
+
+### Confirm before inserting
+
+Text expanders that replace text the instant you type a shortcut are fast, and they're also how you end up with a snippet in the middle of a sentence you didn't mean. Presnip shows the match and waits for a confirmation. One extra keystroke buys a lot of trust.
+
+### Keyboard first
+
+Both entry points, the typed trigger and the palette, work without touching the mouse. The palette has a global shortcut so it's always one chord away.
+
+### Honest limitations
+
+Some places can't support typed expansion: `email` and `number` inputs, code editors that manage their own caret, editors inside iframes, and browser pages where extensions aren't allowed. Instead of failing silently, Presnip falls back, for example copying to the clipboard when it can't insert, and the README lists each limitation plainly.
+
+### Engineering hygiene on a solo project
+
+TypeScript throughout, Vitest unit tests, Prettier and Husky hooks, and a single `check` script (type check plus tests) that runs before every release.
+
+## Outcome
+
+- Live and free on the Chrome Web Store, Edge Add-ons and Firefox Add-ons.
+- A website at [presnip.vercel.app](https://presnip.vercel.app) that links to every store.
+
+## What I learned
+
+A small tool earns trust through restraint: confirm before acting, keep data on the device, and say plainly what doesn't work.

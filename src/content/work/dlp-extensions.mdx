@@ -1,0 +1,51 @@
+export const metadata = {
+  title: "Cross-browser DLP extensions on Manifest V3",
+  description:
+    "Building data-loss-prevention extensions for Chrome, Firefox and Edge from one WXT codebase, and redesigning v2 as a lighter build.",
+  date: "2026-11-20",
+  type: "case-study",
+  nda: true,
+};
+
+**TL;DR.** At Defenxee I built the browser extensions for a data-loss-prevention (DLP) product, for Chrome, Firefox and Edge from a single WXT and Manifest V3 codebase. Warnings render in Shadow DOM so they look right on any website. For v2 I redesigned detection as a lightweight, regex-based build.
+
+> Client work under NDA: no screenshots or client details. For a public example of my extension work, see [Presnip](/work/presnip), which is live on Chrome, Edge and Firefox.
+
+## Context
+
+A DLP extension helps stop sensitive data from leaving through the browser, and warns the user when it spots some. It has to run on every page, never break the page it runs on, and stay fast enough that nobody notices it.
+
+- **Three browsers.** Chrome, Firefox and Edge each have their own Manifest V3 quirks.
+- **Hostile environments.** An extension's UI is injected into websites it doesn't control, with their own CSS, z-index wars and event handlers.
+- **Performance.** Detection runs constantly, so anything slow is felt on every page.
+
+## My role
+
+I built the extensions for all three browsers with WXT and Manifest V3, including the Shadow DOM warning modals, and redesigned v2 as a lightweight, regex-based detection build.
+
+## Decisions
+
+### One codebase with WXT
+
+WXT gives one project structure for all three browsers and handles most per-browser differences at build time. That kept the background service worker, content scripts and UI in one place instead of three diverging forks.
+
+### Manifest V3 architecture
+
+The work spanned the Manifest V3 model: background service workers that can be suspended at any time, and content scripts that run inside each page. Designing for a worker that can disappear between events changes how state is stored and how features are wired.
+
+### Warning modals in Shadow DOM
+
+The warning UI renders inside a Shadow DOM root. The host page's CSS can't leak in and the extension's CSS can't leak out, so the modal looks and behaves the same on every site.
+
+### A lighter v2
+
+For v2 I redesigned detection as a regex-based build, for a lighter extension that's easier to reason about and to maintain.
+
+## Outcome
+
+- Extensions built for Chrome, Firefox and Edge from one codebase.
+- v2 redesigned as a lightweight, regex-based detection build.
+
+## What I learned
+
+Building for the browser's extension platform is closer to systems work than to app work: lifecycles you don't control, pages you don't own, and permissions you should ask for as little of as possible. It's also where I learned to treat the host page as hostile by default.

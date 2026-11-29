@@ -1,0 +1,33 @@
+export const metadata = {
+  title: "How I work with AI",
+  description:
+    "AI is a productivity multiplier in my workflow, not a dependency. Here's what I hand to it, what I keep, and how I set it up to be useful.",
+  date: "2026-11-23",
+  type: "note",
+};
+
+AI tools are part of how I build every day. I treat them the way I'd treat a fast, capable teammate who doesn't know the codebase yet: useful, but only with good context and a careful review. My workflow has four steps.
+
+## Plan
+
+I decide the structure before I generate anything: component boundaries, props and state, data flow, and how a feature fits the existing patterns. Once that's settled, AI is great at filling it in quickly. Skipping this step gets code that works in isolation and fights the rest of the codebase.
+
+## Context
+
+I keep project context files (conventions, folder structure, commands, and the things that aren't obvious from the code) so AI tools follow the codebase's rules before they write a line. At Defenxee I set these up as part of the team's standards, alongside ESLint, Prettier and CI.
+
+## Build
+
+- **The right model for the task.** Routine edits and boilerplate go to lighter, faster models. Tricky debugging, refactors that touch many files, and anything architectural go to stronger ones. It's faster and cheaper than using the biggest model for everything.
+- **Scoped edits over regenerations.** For a quick fix I ask for a targeted change to a specific function or file, not a rewrite of the whole thing. Smaller diffs are easier to review, less likely to break something unrelated, and use far fewer tokens.
+
+## Review
+
+AI writes code; I decide what ships. Some decisions I keep for myself entirely:
+
+- **Component APIs.** The props and defaults other developers will live with.
+- **Accessibility behaviour.** Focus management, keyboard support and labelling.
+- **Security boundaries.** For example, what a browser extension is allowed to access.
+- **The decisions.** AI is the multiplier, not the driver. What ships is my call.
+
+AI makes me faster. The judgement about what good looks like is still my job.

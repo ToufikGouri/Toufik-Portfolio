@@ -1,0 +1,42 @@
+export const metadata = {
+  title: "Two component libraries, at two companies",
+  description:
+    "A UI kit extracted from a legacy repo at Quilr AI, then a shadcn library at Defenxee, published through a private registry and upgraded to React 19.",
+  date: "2026-11-19",
+  type: "case-study",
+  nda: true,
+};
+
+**TL;DR.** At Quilr AI I extracted a shared component library from a single legacy repository into its own repo, with Storybook for documentation and visual testing, so several apps could share one consistent UI. At Defenxee I built a separate, shadcn-based library, distributed it through a private Verdaccio registry, and led its upgrade to Tailwind v4, React 19 and Vite.
+
+> Client work under NDA, so no screenshots or internal component names.
+
+## Context
+
+When a component library lives inside one app's repo, every other app either copies it or goes without. Copies drift, fixes land in one place but not the others, and "consistent UI" becomes a goal nobody can actually meet.
+
+## My role
+
+Two libraries at two companies. At Quilr AI I built and maintained the shared library. At Defenxee I built a new library and led its upgrade.
+
+## Decisions
+
+### At Quilr AI: extracting the library
+
+- **Its own repo.** I moved the components out of the legacy codebase into a dedicated repository, so other apps could use them without copying.
+- **Storybook as the source of truth.** Components got stories, which doubled as documentation for other developers and as a visual test surface when something changed.
+- **Consumers first.** The aim was that multiple applications could depend on it, keeping the UI consistent across all of them.
+
+### At Defenxee: distributing and upgrading
+
+- **A private registry.** The library was published through Verdaccio, so apps installed it like any other package, with real versions instead of copied folders.
+- **A major upgrade.** I led the move to Tailwind v4, React 19 and Vite, which touches styling, build tooling and component internals at once.
+
+## Outcome
+
+- **Quilr AI:** one shared library across multiple consuming applications instead of per-app copies, documented and visually tested in Storybook.
+- **Defenxee:** a shadcn-based library distributed through a private Verdaccio registry, upgraded to Tailwind v4, React 19 and Vite.
+
+## What I learned
+
+A component library is mostly an API design problem. The visual design is the easy part. The hard parts are props that stay stable as needs grow, sensible defaults, and upgrades that don't break every consumer at once.

@@ -1,0 +1,546 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Colour: violet-tinted ink + Presnip violet (dark first) ---------- */
+:root {
+  color-scheme: light;
+  --background: oklch(0.985 0.004 290);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.96 0.006 290);
+  --foreground: oklch(0.21 0.02 290);
+  --muted-foreground: oklch(0.52 0.02 290);
+  --faint: oklch(0.6 0.015 290);
+  --border: oklch(0.9 0.008 290);
+  --border-strong: oklch(0.7 0.02 290);
+  --brand: oklch(0.541 0.281 293);
+  --brand-text: oklch(0.5 0.26 293);
+  --brand-foreground: oklch(1 0 0);
+  --brand-soft: oklch(0.94 0.03 296);
+  --brand-soft-foreground: oklch(0.43 0.21 293);
+  --glow: oklch(0.541 0.281 293 / 0.16);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.15 0.01 290);
+  --surface: oklch(0.19 0.012 290);
+  --surface-2: oklch(0.22 0.014 290);
+  --foreground: oklch(0.96 0.005 290);
+  --muted-foreground: oklch(0.72 0.015 290);
+  --faint: oklch(0.52 0.015 290);
+  --border: oklch(1 0 0 / 0.09);
+  --border-strong: oklch(1 0 0 / 0.4);
+  --brand: oklch(0.541 0.281 293);
+  --brand-text: oklch(0.76 0.15 296);
+  --brand-foreground: oklch(1 0 0);
+  --brand-soft: oklch(0.28 0.12 291);
+  --brand-soft-foreground: oklch(0.84 0.1 293);
+  --glow: oklch(0.541 0.281 293 / 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-foreground);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
+
+  --text-display: clamp(4.25rem, 1.2rem + 13.5vw, 13rem);
+  --text-hero: clamp(5.5rem, 2rem + 15vw, 14rem);
+  --text-step-0: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --text-step-1: clamp(1.2rem, 1.0826rem + 0.5217vw, 1.5rem);
+  --text-step-2: clamp(1.44rem, 1.2209rem + 0.9739vw, 2rem);
+  --text-step-3: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --text-step-4: clamp(2.25rem, 1.3rem + 3.8vw, 4.5rem);
+  --text-step-5: clamp(3rem, 1.4rem + 6.4vw, 7rem);
+
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* In-page links (Scroll, Work, About, Contact) glide instead of jumping. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-step-0);
+    line-height: 1.6;
+    letter-spacing: -0.011em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: oklch(0.541 0.281 293 / 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-text);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Anchor jumps clear the header when it slides back in. Sections already
+     carry their own top padding, so they need less. */
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+  section[id] {
+    scroll-margin-top: 2rem;
+  }
+
+  button,
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* Slim scrollbars, as on Presnip */
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--foreground) 18%, transparent);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+}
+
+/* ---------- Utilities ---------- */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* One spacing value for every section, so the gap between any two sections is
+   always 2 × --scene-pad (about 180px on a 900px-tall screen). Hero (bottom) and
+   Contact (top) use it too. */
+:root {
+  --scene-pad: clamp(4rem, 10vh, 6rem);
+}
+
+@utility scene {
+  position: relative;
+  padding-block: var(--scene-pad);
+}
+
+/* ---------- Motion ---------- */
+
+/* Hero: once-only rise on load. The name starts slightly visible, so it still counts for LCP. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes rise-name {
+  from {
+    opacity: 0.12;
+    transform: translateY(0.12em);
+    filter: blur(6px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.load-rise {
+  animation: fade 300ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+.load-name {
+  animation: fade 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-rise {
+    animation: rise 900ms var(--ease-out-quint) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+  }
+  .load-name {
+    animation: rise-name 1100ms var(--ease-out-quint) both;
+  }
+}
+
+/* Reveal on view: <Reveal> sets data-inview once. Never tied to scroll position,
+   so fast scrolling is never held up. Hidden only when JS can run. */
+@media (scripting: enabled) {
+  [data-reveal] [data-r] {
+    opacity: 0;
+    transition:
+      opacity 700ms var(--ease-out-quint),
+      transform 900ms var(--ease-out-quint);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] [data-r] {
+      transform: translateY(24px);
+    }
+  }
+  [data-reveal][data-inview] [data-r] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Experience: the line fills with scroll on the compositor (never blocks scrolling).
+   Without support, it is simply drawn in full. */
+.timeline-fill {
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-fill {
+      animation: grow linear both;
+      animation-timeline: --timeline;
+      animation-range: entry 40% exit 60%;
+    }
+    .timeline-dot {
+      animation: light linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 45%;
+    }
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes light {
+  from {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+}
+
+/* Marquee: slow, pauses on hover, stops for reduced motion. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 60s linear infinite;
+}
+.marquee-wrap:hover .marquee,
+.marquee-wrap.is-paused .marquee {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* AI flow: like the Experience timeline. A dashed track joins the step icons; a violet
+   line fills along it as you scroll, and each icon lights up when the line reaches it.
+   Phones: vertical (each step is its own scroll timeline). Wide screens: horizontal (one
+   shared timeline on the list). Without scroll-timeline support, or with reduced motion,
+   everything is simply shown lit. Scroll-driven, so it never blocks scrolling. */
+.flow-list {
+  view-timeline: --flow block;
+}
+.flow-step {
+  view-timeline: --step block;
+}
+.flow-step::after,
+.flow-step::before {
+  content: "";
+  position: absolute;
+  left: 1.75rem;
+  top: calc(3.5rem + 6px);
+  bottom: calc(-2.5rem + 6px);
+}
+.flow-step::after {
+  border-left: 1px dashed var(--border-strong);
+}
+.flow-step::before {
+  z-index: 1;
+  width: 1px;
+  background: var(--brand);
+  box-shadow: 0 0 10px var(--glow);
+  transform-origin: top;
+}
+.flow-step:last-child::after,
+.flow-step:last-child::before {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .flow-step::after,
+  .flow-step::before {
+    left: calc(3.5rem + 6px);
+    right: calc(-1.5rem + 6px);
+    top: 1.75rem;
+    bottom: auto;
+  }
+  .flow-step::after {
+    border-left: 0;
+    border-top: 1px dashed var(--border-strong);
+  }
+  .flow-step::before {
+    width: auto;
+    height: 1px;
+    transform-origin: left;
+  }
+}
+
+/* Lit state (the end of the animation, and the fallback). */
+.flow-icon {
+  border-color: var(--brand);
+  color: var(--brand-text);
+  box-shadow: 0 0 28px -8px var(--glow);
+}
+.flow-icon-active {
+  box-shadow: 0 0 40px var(--glow);
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes flow-light {
+  from {
+    border-color: color-mix(in oklab, var(--border-strong) 50%, transparent);
+    color: var(--foreground);
+    box-shadow: none;
+  }
+}
+@keyframes flow-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* The active (Review) icon: a soft ring that pulses once it's lit, like the availability dot. */
+@keyframes flow-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-ring {
+    animation: flow-ping 2.4s var(--ease-out-quint) infinite;
+  }
+
+  @supports (animation-timeline: view()) {
+    .flow-step::before {
+      animation: grow-y linear both;
+      animation-timeline: --step;
+      animation-range: cover 22% cover 46%;
+    }
+    .flow-icon {
+      animation: flow-light linear both;
+      animation-timeline: --step;
+      animation-range: cover 14% cover 22%;
+    }
+    .flow-ring-wrap {
+      animation: flow-appear linear both;
+      animation-timeline: --step;
+      animation-range: cover 16% cover 24%;
+    }
+
+    @media (min-width: 64rem) {
+      .flow-step::before {
+        animation-name: grow-x;
+        animation-timeline: --flow;
+      }
+      .flow-icon,
+      .flow-ring-wrap {
+        animation-timeline: --flow;
+      }
+      /* Line segments fill one after another; each icon lights as its segment arrives. */
+      .flow-step:nth-child(1)::before {
+        animation-range: cover 18% cover 26%;
+      }
+      .flow-step:nth-child(2)::before {
+        animation-range: cover 26% cover 34%;
+      }
+      .flow-step:nth-child(3)::before {
+        animation-range: cover 34% cover 42%;
+      }
+      .flow-step:nth-child(1) .flow-icon {
+        animation-range: cover 15% cover 18%;
+      }
+      .flow-step:nth-child(2) .flow-icon {
+        animation-range: cover 24% cover 26%;
+      }
+      .flow-step:nth-child(3) .flow-icon {
+        animation-range: cover 32% cover 34%;
+      }
+      .flow-step:nth-child(4) .flow-icon,
+      .flow-step:nth-child(4) .flow-ring-wrap {
+        animation-range: cover 40% cover 42%;
+      }
+    }
+  }
+}
+
+/* Availability dot */
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: ping 2.4s var(--ease-out-quint) infinite;
+  }
+}
+
+/* Work index, /uses and the 404 list: dim the rows you're not on. */
+@media (hover: hover) and (pointer: fine) {
+  .work-list:has(.work-row:hover) .work-row:not(:hover) {
+    opacity: 0.35;
+  }
+  .dim-list:has(.dim-row:hover) .dim-row:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+/* Page transitions (View Transitions API, same-document) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 180ms ease-out both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 320ms var(--ease-out-quint) 80ms both rise;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Prose (case studies and notes) ---------- */
+@layer components {
+  .prose {
+    /* About 65–70 characters a line at body size: comfortable for long reading. */
+    max-width: 40rem;
+    line-height: 1.75;
+  }
+  .prose > * + * {
+    margin-top: 1.25em;
+  }
+  .prose h2 {
+    margin-top: 2.75em;
+    font-family: var(--font-serif);
+    font-size: var(--text-step-3);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .prose h3 {
+    margin-top: 2em;
+    font-size: var(--text-step-1);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.017em;
+  }
+  .prose h2 + *,
+  .prose h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose p,
+  .prose li {
+    color: color-mix(in oklab, var(--foreground) 85%, var(--muted-foreground));
+  }
+  .prose a {
+    color: var(--brand-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose li::marker {
+    color: var(--brand-text);
+  }
+  .prose strong {
+    font-weight: 500;
+    color: var(--foreground);
+  }
+  .prose blockquote {
+    border-left: 2px solid var(--brand);
+    padding-left: 1em;
+    color: var(--muted-foreground);
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--brand-soft);
+    color: var(--brand-soft-foreground);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+}
