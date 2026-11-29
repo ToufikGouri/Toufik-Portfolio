@@ -1,0 +1,47 @@
+export const metadata = {
+  title: "Promptshield, the full frontend built from scratch",
+  description:
+    "How I built the full frontend of an AI data-protection platform as its only frontend developer, and delivered it on time for a client demo.",
+  date: "2026-11-21",
+  type: "case-study",
+  nda: true,
+};
+
+**TL;DR.** I was the only frontend developer on Promptshield, an AI data-protection platform at Defenxee. I built the whole UI from scratch (monitoring, proxy and infrastructure, and admin) with authentication and role-based access control, and delivered it on time for a client demo.
+
+> This is client work under NDA, so there are no screenshots or client details here. The focus is on the decisions, which I'm happy to go deeper on in an interview.
+
+## Context
+
+Promptshield is an AI data-protection platform. Its UI covers three areas with very different jobs: monitoring, proxy and infrastructure, and admin.
+
+- **A fixed date.** The UI had to be ready for a client demo.
+- **Three areas in one product.** Each has its own screens, data and workflows.
+- **Access control everywhere.** Authentication and role-based access control (RBAC) run through the whole UI.
+
+## My role
+
+Sole frontend developer: I built the full UI from scratch, working with backend and design. At Defenxee I also set up the team's standards (ESLint, Prettier, Vitest, Husky, CI, branching rules and AI agent context files) and mentored a junior developer.
+
+## Decisions
+
+### A modern, well-understood stack
+
+React 19, TypeScript, Vite and Tailwind v4, with Zustand for client state. Each piece is well understood, fast to build with, and easy for the next developer to pick up, so the risk stays in the product, not the tooling.
+
+### Access control as part of the UI
+
+With authentication and RBAC built into the interface, what each user can see and do depends on their role.
+
+### Shared components
+
+At Defenxee I also built a reusable shadcn component library, documented in Storybook. Read more in [the component library case study](/work/component-library).
+
+## Outcome
+
+- The full UI, built from scratch: monitoring, proxy and infrastructure, and admin, with authentication and RBAC.
+- Delivered on time for the client demo.
+
+## What I learned
+
+Decide the component system and the access model before building screens. Both touch every page, and on a fixed date, settling them early saves rework later.
