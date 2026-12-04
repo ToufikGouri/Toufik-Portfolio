@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   poweredByHeader: false,
+  // Stops `next dev` from writing an AGENTS.md file into the project.
+  agentRules: false,
   turbopack: {
     rules: {
       "*.css": {
