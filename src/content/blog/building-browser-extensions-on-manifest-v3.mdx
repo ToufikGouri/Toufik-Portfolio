@@ -1,0 +1,61 @@
+export const metadata = {
+  title: "Building browser extensions on Manifest V3",
+  description:
+    "An extension isn't a web app: you don't own the page, the lifecycle or the permissions. What matters when building one for Chrome, Firefox and Edge.",
+  date: "2026-12-04",
+  type: "note",
+};
+
+A browser extension looks like a small web app: some HTML, some TypeScript, maybe React. It isn't one. You don't own the page it runs on, you don't control when its code is alive, and every permission you ask for is a warning the user reads before installing. I've built extensions for all three major browsers, from a [snippet tool](/work/presnip) to [data-loss-prevention extensions](/work/dlp-extensions), and these are the things that matter most.
+
+## The background can disappear
+
+In Manifest V3 the background is no longer a page that lives as long as the browser. In Chrome it's a service worker, and the browser shuts it down after about 30 seconds without events. Then it starts again, fresh, when the next event arrives.
+
+- **Don't keep state in variables.** Anything in memory is gone after a restart. Use `storage.local` for what should last, and `storage.session` for what only matters until the browser closes.
+- **Use alarms, not timers.** A `setTimeout` for five minutes dies with the worker. The `alarms` API wakes it up instead.
+- **Register listeners at the top level.** If a listener is added inside an `await` or a callback, the event that woke the worker can arrive before it exists, and it's missed.
+
+Design every feature as "an event arrives, the worker handles it from stored state, and may vanish right after" and most lifecycle bugs never happen.
+
+## The page isn't yours
+
+Content scripts run inside websites you don't control. They share the page's DOM, but not its JavaScript: each runs in its own isolated world.
+
+- **Isolate your UI with Shadow DOM.** Without it, the site's CSS restyles your buttons and your CSS breaks the site. A shadow root keeps both sides out of each other's way, so a warning or popover looks the same everywhere.
+- **Expect single-page apps.** Many sites change the URL without reloading, so a content script that runs once on load misses every later "page". Watch for navigation and DOM changes instead of assuming one load per page.
+- **Fail quietly.** Some pages block you: browser settings pages, extension stores, some editors inside iframes. Detect those cases and fall back, rather than throwing errors at the user.
+
+## Messages hold it together
+
+Each part of an extension runs in its own context: the background, a content script in every tab, the popup, an options page. They don't share memory, so they talk through messages.
+
+Content scripts can only use a few extension APIs directly, such as storage and messaging. For anything else they ask the background, which does the work and replies. Typing those messages, the same way you'd type an API, saves a lot of debugging once the extension has more than a couple of them.
+
+## Ask for as little as possible
+
+Permissions are a product decision, not just a technical one. Every permission adds a line to the install warning, and every broad one makes store review slower and users more cautious.
+
+- **Prefer `activeTab`** when the extension only acts after the user clicks it. It grants access to the current tab for that moment, without asking to read every site.
+- **Make the rest optional.** Request rare permissions at runtime, when the feature that needs them is used, and explain why at that moment.
+- **Keep data local** when you can. "Nothing leaves your device" is a feature users understand, and one less thing to justify in review.
+
+## One codebase, three browsers
+
+Edge is built on Chromium, so a Chrome build mostly runs there as-is. It just ships through its own store. Firefox is where the differences are:
+
+- **The background is declared differently** in the manifest than in Chrome.
+- **Firefox needs an add-on ID**, set under `browser_specific_settings`.
+- **Some APIs differ.** Firefox still supports blocking `webRequest`, while Chrome moved to `declarativeNetRequest`.
+
+Keeping a separate project per browser turns every fix into three. I use [WXT](https://wxt.dev), which builds each browser's manifest from one codebase and smooths over most API differences, so the code stays in one place and per-browser exceptions stay small and visible.
+
+## Store review is part of shipping
+
+Publishing isn't a deploy. Each store reviews every update, and a review can take anywhere from hours to days, so a hotfix isn't instant.
+
+- **Chrome** asks you to justify each permission and to describe how you handle user data.
+- **Firefox** asks for your source code and build steps if your code is bundled or minified, so reviewers can rebuild it.
+- **Plan for it.** Keep permissions and data use easy to explain, and don't leave an urgent fix for the day before you need it.
+
+Build an extension as a guest on someone else's page, with a lifecycle you don't control and users who have to trust you. Small, careful and honest wins.
