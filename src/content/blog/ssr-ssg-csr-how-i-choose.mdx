@@ -1,0 +1,64 @@
+export const metadata = {
+  title: "SSR, SSG or CSR: how I choose",
+  description:
+    "Every rendering strategy answers one question: when is the HTML made, and where? Here's what each one costs, when I reach for it, and how I decide.",
+  date: "2026-12-04",
+  type: "note",
+};
+
+SSR, SSG, CSR and ISR sound like four different technologies. They're four answers to one question: **when is the HTML made, and where?** At build time, on the server for each request, or in the browser. Get that right and a page is fast, cheap to host and easy for search engines to read. Get it wrong and you pay for it on every visit.
+
+## SSG: built once, served everywhere
+
+The HTML is generated at build time and served from a CDN. There's no server work per visit, so it's the fastest and cheapest option there is.
+
+- **Use it for** anything that's the same for every visitor: marketing pages, docs, blog posts, portfolios.
+- **The catch:** the content is only as fresh as your last build.
+- **In Next.js** it's the default. A page with no request-time data is prerendered automatically, and `generateStaticParams` does the same for dynamic routes like `/blog/[slug]`.
+
+## ISR: static, but it refreshes itself
+
+The page is still prerendered, but it's regenerated in the background after a set time, or when you tell it to. Visitors always get a fast static page; it just doesn't stay stale forever.
+
+- **Use it for** content that changes, but not per visitor: product listings, prices, a CMS-driven blog.
+- **The catch:** someone may see the old version for a moment while the new one builds.
+- **In Next.js** with Cache Components, add `"use cache"` and a `cacheLife` profile to the data or component. To refresh straight after an edit, tag the data and call `revalidateTag`.
+
+## SSR: fresh HTML on every request
+
+The server renders the page for each visitor, so it can use their cookies, headers or search params.
+
+- **Use it for** anything that depends on who's asking or must be up to the second: dashboards, account pages, search results, a cart.
+- **The catch:** every visit costs server time, and the page can't arrive before its slowest data does.
+- **In Next.js** reading `cookies()`, `headers()` or uncached data makes that part of the page dynamic. Wrap it in `<Suspense>` so it streams in instead of holding up everything else.
+
+## CSR: rendered in the browser
+
+The server sends a shell and JavaScript; the browser fetches data and builds the UI.
+
+- **Use it for** what only exists in the browser (the visitor's clock, screen size, `localStorage`) and heavily interactive tools behind a login, like editors or builders, where SEO doesn't matter.
+- **The catch:** nothing useful shows until the JavaScript loads and runs, the bundle grows, and crawlers may see an empty page.
+- **In Next.js** `"use client"` doesn't mean CSR. Client Components are still rendered to HTML on the server and then hydrated. True CSR is data fetched in `useEffect`, or a component loaded with `ssr: false`.
+
+## You don't have to pick one per page
+
+The best modern answer is usually a mix, decided per component rather than per page. Next.js calls this Partial Prerendering: the static shell (layout, navigation, most of the content) is served instantly from the edge, and only the dynamic parts stream in behind `<Suspense>` fallbacks.
+
+One `cookies()` call for a "Hi, Sam" greeting shouldn't make an entire product page dynamic. Keep the page static, and let that one component be the exception.
+
+## How I decide
+
+I go down this list and stop at the first yes:
+
+- **Is it the same for everyone?** Static.
+- **Does it change, but not per visitor?** Static with revalidation.
+- **Does it depend on the request or the user?** Render that part on the server, streamed in `<Suspense>`, and keep the rest static.
+- **Does it only exist in the browser, or only matter after interaction?** Render it on the client.
+
+The mistakes I see most often are the reverse of this list: a whole page made dynamic for one small personalised detail, data fetched in `useEffect` (with a spinner) when the server could have sent it in the HTML, and SSR for content that changes once a week.
+
+## On this site
+
+This portfolio follows the same rules. The home page, case studies and blog are all static: built once and served from the CDN. Posts like this one are prerendered with `generateStaticParams`, and so are the preview images you see when a link is shared. The one thing rendered in the browser is the local time in the footer, because a clock rendered at build time would be wrong a minute later.
+
+Start static, and make each part dynamic only when it has a reason to be.
