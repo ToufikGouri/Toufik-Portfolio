@@ -1,0 +1,52 @@
+export const metadata = {
+  title: "Core Web Vitals in plain English",
+  description:
+    "LCP, INP and CLS: what each one measures, what usually breaks it, and the fixes that actually move the numbers, using this site as the example.",
+  date: "2026-12-06",
+  type: "note",
+};
+
+Core Web Vitals are three numbers Google uses to describe how a page feels to a real person: **does the main content show up fast, does the page respond when I tap, and does it stay still while I read?** They're one of Google's page experience signals in search, although relevant content matters far more. More importantly, they're a good proxy for whether people enjoy using your site.
+
+## LCP: how fast the main thing appears
+
+Largest Contentful Paint is the time until the biggest image or block of text in the viewport is drawn. Usually that's the hero image or the main heading.
+
+- **Good:** 2.5 seconds or less. **Poor:** over 4 seconds.
+- **What breaks it:** a slow server response, a hero image that's lazy-loaded or only appears after JavaScript runs, oversized images, and web fonts that block the heading's text.
+- **The fixes:** serve static HTML from a CDN where you can. Never lazy-load the hero image; load it early with `fetchpriority="high"`, or `loading="eager"` in Next.js. Size images for the screen (`srcset`, WebP or AVIF). Self-host fonts and use `font-display: swap`.
+
+## INP: how fast the page responds
+
+Interaction to Next Paint measures the delay between a tap, click or key press and the next frame the browser draws. It looks at every interaction during the visit and reports one close to the slowest. It replaced First Input Delay, which only measured the first one.
+
+- **Good:** 200 milliseconds or less. **Poor:** over 500 milliseconds.
+- **What breaks it:** a main thread busy with long JavaScript tasks, so the click waits in line. Common culprits are heavy hydration, big third-party scripts, and expensive work inside event handlers.
+- **The fixes:** ship less JavaScript and keep static parts as server-rendered HTML. Split long tasks so the browser can respond in between. Show feedback first and do the heavy work after: in React, `startTransition` marks an update as non-urgent so input stays responsive. Virtualise very long lists.
+
+## CLS: how much the page jumps
+
+Cumulative Layout Shift scores how much visible content moves unexpectedly, like the button that jumps just as you tap it. It's a unitless score based on the biggest burst of shifts during the visit. Movement right after your own click or key press doesn't count.
+
+- **Good:** 0.1 or less. **Poor:** over 0.25.
+- **What breaks it:** images and videos without dimensions, ads, banners and embeds that load late and push content down, and fonts swapping to a different size.
+- **The fixes:** give every image, video and embed a `width` and `height` or an `aspect-ratio`. Reserve space for anything that loads late. Use fallback fonts with matching metrics; Next.js's `next/font` does this for you. Animate with `transform`, not `top` or `height`.
+
+## Lab vs field: why your scores disagree
+
+There are two kinds of measurement, and they answer different questions.
+
+- **Lab data** (Lighthouse, or the lab section of PageSpeed Insights) is one simulated visit on a throttled phone. It's great for debugging, but it can't measure INP because nobody clicks anything. It shows Total Blocking Time as a stand-in.
+- **Field data** (Google Search Console, the field section of PageSpeed Insights, or tools like Vercel Speed Insights) comes from real visitors. Google judges a page at the 75th percentile: three out of four visits need to be "good", and mobile and desktop are scored separately.
+
+A 100 in Lighthouse doesn't guarantee good field data, and a lower lab score doesn't mean real users suffer. Use the lab to find problems and the field to know whether they're fixed.
+
+## On this site
+
+I checked this portfolio while writing this post.
+
+- **LCP:** on a phone, the LCP element on the home page is the word "Toufik" in the hero. It's text, not an image, so the fonts are the critical path. They're self-hosted with `next/font`, and I trimmed what the first screen downloads from 170 KB to 84 KB. Every page is static HTML served from a CDN, so the server responds quickly.
+- **INP:** most of the site is server-rendered HTML, and only small interactive pieces ship JavaScript, like the project carousel and the theme toggle.
+- **CLS:** every image and video has fixed dimensions or an aspect ratio, and the fonts have size-matched fallbacks. The measured layout shift on the home page is 0.
+
+The order to work in is the same for any site: find your LCP element and make it arrive first, keep the main thread free for input, and give everything a size before it loads.
